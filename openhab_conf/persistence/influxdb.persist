@@ -1,0 +1,11 @@
+Strategies {
+    everyChange : "everyChange"
+    everyMinute : "0 * * * * ?"
+    default = everyChange
+}
+
+Items {
+    Temperature, Humidity, CO2,
+    Temperature_HourlyAvg,
+    Humidity_DailyMax
+}

@@ -1,0 +1,74 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "OpenHAB IoT Dashboard",
+    "tags": ["openhab", "iot"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "type": "timeseries",
+        "title": "Temperature (Line)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "openhab-influx"
+        },
+        "targets": [
+          {
+            "query": "from(bucket: \"openhab\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"Temperature\")",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius"
+          }
+        }
+      },
+      {
+        "id": 2,
+        "type": "gauge",
+        "title": "Humidity (Gauge)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "openhab-influx"
+        },
+        "targets": [
+          {
+            "query": "from(bucket: \"openhab\") |> range(start: -1h) |> filter(fn: (r) => r._measurement == \"Humidity\") |> last()",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100
+          }
+        }
+      },
+      {
+        "id": 3,
+        "type": "stat",
+        "title": "CO2 (Stat)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "openhab-influx"
+        },
+        "targets": [
+          {
+            "query": "from(bucket: \"openhab\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"CO2\") |> max()",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ppm"
+          }
+        }
+      }
+    ],
+    "schemaVersion": 36,
+    "version": 1
+  }
+}

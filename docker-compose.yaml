@@ -1,0 +1,54 @@
+services:
+  openhab:
+    image: openhab/openhab:4.0.0
+    container_name: openhab_pr13
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - ./openhab_conf:/openhab/conf
+      - ./openhab_userdata:/openhab/userdata
+      - ./openhab_addons:/openhab/addons
+    environment:
+      OPENHAB_HTTP_PORT: 8080
+      OPENHAB_HTTPS_PORT: 8443
+    networks:
+      - iotnet
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    volumes:
+      - ./influxdb/data:/var/lib/influxdb2
+      - ./influxdb/config:/etc/influxdb2
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=admin123
+      - DOCKER_INFLUXDB_INIT_ORG=openhab
+      - DOCKER_INFLUXDB_INIT_BUCKET=openhab
+      - DOCKER_INFLUXDB_INIT_RETENTION=7d
+    networks:
+      - iotnet
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    networks:
+      - iotnet
+
+networks:
+  iotnet:
+    driver: bridge

@@ -1,0 +1,7 @@
+Group gSensors "IoT Sensors"
+Number Temperature "Temperature [%.1f °C]" <temperature> (gSensors)
+Number Humidity "Humidity [%.1f %%]" <humidity> (gSensors)
+Number Pressure "Pressure [%.1f hPa]" <pressure> (gSensors)
+Number LightLevel "Light Level [%.0f lux]" <sun> (gSensors)
+Number CO2 "CO2 [%.0f ppm]" <carbondioxide> (gSensors)
+Number PowerConsumption "Power Consumption [%.1f W]" <energy> (gSensors)

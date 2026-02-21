@@ -1,0 +1,58 @@
+rule "Hourly Average Temperature"
+when
+    Time cron "0 0 * * * ?"
+then
+    val avgTemp = Temperature.averageSince(now.minusHours(1))
+    if (avgTemp !== null) {
+        logInfo("analytics", "Hourly average temperature: " + avgTemp)
+        postUpdate(Temperature_HourlyAvg, avgTemp)
+    }
+end
+
+rule "Daily Max Humidity"
+when
+    Time cron "0 0 0 * * ?"
+then
+    val maxHum = Humidity.maximumSince(now.minusDays(1))
+    if (maxHum !== null) {
+        logInfo("analytics", "Daily max humidity: " + maxHum)
+        postUpdate(Humidity_DailyMax, maxHum)
+    }
+end
+
+rule "CO2 Alert"
+when
+    Item CO2 changed
+then
+    if (CO2.state > 1000) {
+        logWarn("analytics", "CO2 level high: " + CO2.state)
+    }
+end
+
+rule "Simulate temperature"
+when
+  Time cron "0/30 * * * * ?"
+then
+  Temperature.postUpdate(20 + (Math::random * 5))
+end
+
+rule "Weekly Summary Temperature"
+when
+    Time cron "0 0 0 ? * SUN"
+then
+    val weeklyAvg = Temperature.averageSince(now.minusDays(7))
+    if (weeklyAvg !== null) {
+        logInfo("analytics", "Weekly average temperature: " + weeklyAvg)
+        postUpdate(Temperature_WeeklyAvg, weeklyAvg)
+    }
+end
+
+rule "Temperature Anomaly Detection"
+when
+    Item Temperature changed
+then
+    val delta = (Temperature.state as Number) - (Temperature.previousState(true).state as Number)
+    if (Math::abs(delta) > 3) {
+        logWarn("analytics", "Temperature anomaly detected: sudden change of " + delta)
+    }
+end
